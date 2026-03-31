@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RuleBot AI Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Chat Container */
+.chat-container {
+    width: 420px;
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    overflow: hidden;
+    background: rgba(20, 20, 30, 0.9);
+    box-shadow: 0 0 40px rgba(0,0,0,0.7);
+    border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+}
+
+/* Header */
+header {
+    padding: 20px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(90deg, #6a11cb, #2575fc);
+    letter-spacing: 1px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+/* Chat Area */
+#chat {
+    flex-grow: 1;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: transparent;
+}
+#chat::-webkit-scrollbar {
+    width: 6px;
+}
+#chat::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 10px;
+}
+
+/* Message Bubbles */
+.message {
+    display: flex;
+    align-items: flex-end;
+}
+.message.user { justify-content: flex-end; }
+.message.bot { justify-content: flex-start; }
+
+.bubble {
+    max-width: 70%;
+    padding: 14px 20px;
+    border-radius: 25px;
+    font-size: 15px;
+    line-height: 1.5;
+    position: relative;
+    word-wrap: break-word;
+    animation: fadeIn 0.4s ease;
+}
+
+/* User bubble */
+.user .bubble {
+    background: linear-gradient(135deg, #ff6a00, #ee0979);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(238,9,121,0.5);
+}
+
+/* Bot bubble */
+.bot .bubble {
+    background: #2a2a3d;
+    color: #fff;
+    border: 1px solid #444;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+}
+
+/* Typing indicator */
+.typing {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.typing-dot {
+    width: 8px;
+    height: 8px;
+    background: #fff;
+    border-radius: 50%;
+    animation: bounce 1.4s infinite ease-in-out;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* Footer */
+footer {
+    display: flex;
+    padding: 12px;
+    gap: 10px;
+    background: rgba(30, 30, 40, 0.8);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid #444;
+}
+footer input {
+    flex-grow: 1;
+    padding: 14px 18px;
+    border-radius: 25px;
+    border: none;
+    outline: none;
+    background: #1a1a2e;
+    color: #fff;
+    font-size: 15px;
+}
+footer input::placeholder { color: #888; }
+
+footer button {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #ff6a00, #ee0979);
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(238,9,121,0.5);
+    transition: transform 0.2s;
+}
+footer button:hover { transform: scale(1.1); }
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes bounce {
+    0%, 80%, 100% { transform: scale(0); }
+    40% { transform: scale(1); }
+}
+</style>
+</head>
+<body>
+
+<div class="chat-container">
+    <header>🤖 RuleBot AI</header>
+    <div id="chat"></div>
+    <footer>
+        <input id="txt" type="text" placeholder="Ask me anything..." onkeypress="if(event.key==='Enter')sendMessage()">
+        <button onclick="sendMessage()">➤</button>
+    </footer>
+</div>
+
+<script>
+let sessionId = null;
+
+async function sendMessage() {
+    const input = document.getElementById("txt");
+    const message = input.value.trim();
+    if (!message) return;
+
+    appendMessage("user", message);
+    input.value = "";
+
+    // Bot typing indicator
+    const typingElem = document.createElement("div");
+    typingElem.classList.add("message", "bot");
+    typingElem.innerHTML = `<div class="bubble typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+    document.getElementById("chat").appendChild(typingElem);
+    document.getElementById("chat").scrollTop = document.getElementById("chat").scrollHeight;
+
+    try {
+        const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                ...(sessionId ? { "X-Session-Id": sessionId } : {})
+            },
+            body: JSON.stringify({ message })
+        });
+        const data = await res.json();
+        sessionId = data.sessionId;
+        typingElem.remove();
+        appendMessage("bot", data.reply);
+    } catch (error) {
+        typingElem.remove();
+        appendMessage("bot", "⚠️ Server not responding. Please try again.");
+    }
+}
+
+function appendMessage(sender, text) {
+    const chat = document.getElementById("chat");
+    const msg = document.createElement("div");
+    msg.classList.add("message", sender);
+    msg.innerHTML = `<div class="bubble">${text}</div>`;
+    chat.appendChild(msg);
+    chat.scrollTop = chat.scrollHeight;
+}
+</script>
+
+</body>
+</html>

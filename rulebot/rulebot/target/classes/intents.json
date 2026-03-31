@@ -1,0 +1,32 @@
+[
+  {
+    "id": "greeting",
+    "keywords": ["hello", "hi", "hey"],
+    "responses": ["Hello! How can I help you today?", "Hi there! How can I assist you?"],
+    "priority": 10
+  },
+  {
+    "id": "hours",
+    "keywords": ["hours", "open", "close"],
+    "responses": ["We are open 9 AM to 6 PM Monday-Saturday.", "Our business hours are 9am–6pm, Monday to Saturday."],
+    "priority": 8
+  },
+  {
+    "id": "contact",
+    "keywords": ["contact", "phone", "email"],
+    "responses": ["Call +91-7598508809 or email fraanglen1225@gmail.com.", "Reach us at +91-8610655691or mfraanglen@gmail.com"],
+    "priority": 7
+  },
+  {
+    "id": "password_reset",
+    "regex": "(?i)(forgot|reset).*(password|pass)",
+    "responses": ["Use 'Forgot password' on login page to reset.", "Go to Settings → Account → Reset Password to get a reset link."],
+    "priority": 9
+  },
+  {
+    "id": "thanks",
+    "keywords": ["thanks", "thank you", "thx"],
+    "responses": ["You're welcome!", "Happy to help!"],
+    "priority": 5
+  }
+]
