@@ -166,7 +166,7 @@ This logic can be implemented using:
 
 ## 👨‍💻 Author
 
-Fraanglen m
+Fraanglen M
 B.Tech IT Student
 Aspiring Java Backend Developer
 Cloud Computing
